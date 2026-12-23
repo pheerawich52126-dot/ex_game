@@ -1,0 +1,211 @@
+/**
+ * ============================================================================
+ * 02-phone-layout.css (ต้นฉบับ index.html บรรทัด 2964–3160)
+ * ============================================================================
+ * หน้าที่:
+ *   ปรับ Layout ทั้งหมดของเกมให้แสดงผลในแนวตั้งบนมือถือ (เปิดใช้งานเมื่อ <html> มีคลาส .phone)
+ *
+ * หลักการทำงาน:
+ *   - ซ่อนเลย์เอาต์บางส่วนของเดสก์ท็อป แล้วเปิดแถบ .ph-top (เทิร์น/เฟส) และ .ph-bar (ปุ่มหลักด้านล่าง)
+ *   - ย้ายโซน LIFE ไปเป็นลิ้นชักเลื่อนด้านซ้าย (.ph-ltab / .lifep) เพื่อประหยัดพื้นที่หน้าจอ
+ *   - ย้ายไพ่บนมือมาพัดเรียงเหนือแถบปุ่มล่าง และจัดหน้าต่างเลือกการ์ด/จ่าย GEM ให้อยู่ระหว่าง
+ *     แถบเฟสกับไพ่บนมือ เพื่อให้ผู้เล่นยังมองเห็นและแตะไพ่บนมือเพื่อจ่าย GEM ได้ตลอดเวลา
+ * ============================================================================
+ */
+/* ================= phone version (html.phone): portrait, everything on one screen ================= */
+.ph-top,.ph-bar,.ph-ltab,.ph-rotate{display:none}
+html.phone,html.phone body{overflow-x:hidden}
+html.phone body{padding:0;margin:0;overscroll-behavior:none}
+html.phone .stage{min-height:0;height:auto;width:var(--phW);margin:0 auto;box-sizing:border-box;padding:calc(var(--topH) + 4px) 0 0;justify-content:flex-start}
+html.phone .board{width:100%;max-width:none;box-sizing:border-box;height:var(--boardH);padding:0 4px 0 16px;gap:4px 0;align-content:center;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:42px auto minmax(calc(var(--cwp) + 8px),var(--ccH,96px)) auto 42px;grid-template-areas:"d1" "m1" "cc" "m0" "d0"}
+html.phone .opp-hand,html.phone #btnHand,html.phone .hud-r,html.phone .hand-cnt,html.phone .hud-l,html.phone .ddp .ddbox{display:none!important}
+
+/* ---- player strips: a bigger profile now that the Dark box lives in the middle ---- */
+html.phone .ddp,html.phone .ddp.op{flex-direction:row;align-items:center;gap:6px;height:42px;contain:none;margin-left:-12px;min-width:0;padding:0!important}
+html.phone .prof,html.phone .prof.turn{--pf:38px;flex:1 1 auto;min-width:0;flex-direction:row;justify-content:flex-start;padding:0 2px}
+html.phone .pf-stack{width:auto;height:var(--pf);display:flex;align-items:center;gap:8px;min-width:0;transition:none}
+html.phone .prof:hover .pf-stack{transform:none}
+html.phone .pf-ava{position:relative;flex:none;border-width:3px;box-shadow:0 0 0 2px var(--paper),0 3px 8px rgba(0,0,0,.45)}
+html.phone .prof.turn .pf-ava{box-shadow:0 0 0 3px var(--yellow),0 0 14px 4px rgba(255,212,0,.65)}
+html.phone .pf-name{position:static!important;transform:none!important;max-width:none!important;flex:0 1 auto;min-width:0;font-size:15.5px!important;padding:2px 11px 3px!important;border-width:2.5px;border-radius:8px;box-shadow:0 3px 0 var(--ink)}
+html.phone .prof.turn .pf-name{background:var(--yellow)}
+html.phone .pf-card{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;flex:none;width:25px;transform:rotate(8deg)!important;border-width:2.5px;border-radius:4px}
+html.phone .pf-card b{font-size:15px}
+
+/* ---- boards: the same two rows as on a computer ---- */
+html.phone .mat{border-width:3px;border-radius:12px;padding:4px;gap:4px;
+  grid-template-columns:calc(var(--cwp)*1.25 + 12px) minmax(0,1fr) calc(var(--cwp)*.95 + 12px)}
+html.phone .mat.op{grid-template-rows:var(--mgRow) var(--avRow)}
+html.phone .mat.me{grid-template-rows:var(--avRow) var(--mgRow)}
+html.phone .mat .z{border-width:2.5px;border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);min-width:0;min-height:0}
+html.phone .z-av,html.phone .op .z-av{padding:3px}
+html.phone .slots{width:100%;height:100%;gap:3px}
+html.phone .slot{width:min(var(--slotW),calc((100% - (var(--k,1) - 1)*3px) / var(--k,1)));aspect-ratio:auto;height:100%}
+html.phone .slot>.card{--cw:min(calc(100cqw / 1.04),var(--cwp))}
+html.phone .slot>.card.tapped{transform:rotate(90deg) scale(.74)}
+html.phone .slot>.card.tapped.focus{transform:rotate(90deg) scale(.8)}
+html.phone .mat .z-mg,html.phone .op .z-mg{padding:3px;min-height:0}
+html.phone .mg-cols{width:100%;height:100%;gap:3px}
+html.phone .mg-col{width:min(var(--slotW),calc((100% - (var(--k,1) - 1)*3px) / var(--k,1)));height:100%}
+html.phone .mat .z-mg .mg-col .card{--cw:min(calc((100cqh - (var(--n,1) - 1)*3px) / 1.36),calc(var(--slotW)*.92));top:calc(var(--i,0)*3px);
+  left:calc(50% - var(--cw)/2 + var(--i,0)*5px - (var(--n,1) - 1)*2.5px)}
+html.phone .mat .z-mg .mg-icons{left:-9px;gap:2px}
+html.phone .mg-ic{width:15px;height:12px;border-width:1.5px;border-radius:4px}
+html.phone .zwm{font-size:calc(var(--cwp)*.4)}
+html.phone .zwm-con{font-size:calc(var(--cwp)*.2)}
+html.phone .mat .z-con,html.phone .op.mat .z-con{padding:3px}
+html.phone .con-slots{width:100%;height:100%;min-height:0;gap:0}
+html.phone .con-slots .card{--cw:min(var(--cwp),calc(var(--cwp)*1.25 / (1 + (var(--k,1) - 1)*.45)))}
+html.phone .con-slots .card+.card{margin-left:calc(var(--cw)*-.55)}
+html.phone .z-home .home-img{height:100%;max-height:none;max-width:100%}
+html.phone .z-home .home-lab{font-size:10px}
+html.phone .z-home.pick::after{font-size:10px;top:-3px;padding:0 4px}
+html.phone .z-hell{padding:2px}
+html.phone .z-hell .card{--cw:calc(var(--cwp)*.62)}
+html.phone .hell-lab{font-size:calc(var(--cwp)*.25)}
+html.phone .z-deck{padding:2px}
+html.phone .deckback{width:calc(var(--cwp)*.55);font-size:9px}
+html.phone .z-deck .card{--cw:calc(var(--cwp)*.62)}
+html.phone .mat .cnt{font-size:11px;padding:1px 4px 0;border-width:2px;border-radius:5px;right:2px;bottom:2px}
+html.phone .mat.op .cnt{top:2px;bottom:auto}
+html.phone .maxb{top:-6px;left:-6px;padding:1px 2px;border-width:2px;border-radius:5px;font-size:7px}
+html.phone .maxb b{font-size:11px}
+html.phone .op .maxb{top:auto;bottom:-6px}
+
+/* ---- LIFE: hidden in a drawer, opened by the tab on the left edge ---- */
+.ph-ltab{grid-area:m1;align-self:center;justify-self:start;z-index:9;margin-left:-16px;width:19px;height:64%;min-height:56px;
+  flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:2.5px solid var(--ink);border-left:0;border-radius:0 10px 10px 0;
+  background:linear-gradient(90deg,#9a6131,#bb8149);color:#fff;font-family:var(--f-lab);box-shadow:2px 2px 0 var(--ink)}
+.ph-ltab.me{grid-area:m0}
+.ph-ltab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.08em;text-shadow:1px 1px 0 var(--ink)}
+.ph-ltab b{font-size:14px;font-weight:400;line-height:1;background:var(--red);border:2px solid var(--ink);border-radius:5px;padding:2px 2px 1px;min-width:12px;text-align:center}
+.ph-ltab.crit b{background:var(--ink);color:var(--yellow);animation:glow 1.1s ease-in-out infinite}
+html.phone .ph-ltab{display:flex}
+html.phone .board.ph-l1 .ph-ltab.op,html.phone .board.ph-l0 .ph-ltab.me{background:linear-gradient(90deg,#c98a4d,#e0a466)}
+html.phone .lifep{display:flex;align-self:center;justify-self:start;z-index:8;height:min(calc(var(--cwp) + 12px),calc((var(--phW) - 116px) / 6.8 + 18px));max-width:calc(var(--phW) - 26px);margin-left:4px;
+  transform:translateX(calc(-100% - 30px));visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+html.phone #life1{grid-area:m1}html.phone #life0{grid-area:m0}
+html.phone .board.ph-l1 #life1,html.phone .board.ph-l0 #life0{transform:none;visibility:visible;transition:transform .25s ease}
+html.phone .lifep .z-life{flex:none;flex-direction:row;align-items:center;gap:6px;padding:6px 8px;contain:none;border-width:3px;border-radius:12px;box-shadow:5px 5px 0 rgba(0,0,0,.5);
+  background:repeating-linear-gradient(1deg,rgba(90,45,12,0) 0 5px,rgba(90,45,12,.25) 5px 6px,rgba(90,45,12,0) 6px 11px),linear-gradient(180deg,#b07440,#9a6131)}
+html.phone .z-life::before,html.phone .z-life::after{display:none}
+html.phone .lifelab{margin:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;padding:4px 1px}
+html.phone .lifes{display:flex;flex-direction:row;align-items:center;gap:5px;margin:0;padding:0;height:100%;width:auto;flex:none}
+html.phone .life{height:100%;width:auto}
+html.phone .life::after{font-size:12px}
+
+/* ---- centre line: hint text on the left, Land in the middle, the shared Dark box on the right (same size as a Land) ---- */
+html.phone .center{width:auto;min-width:0;height:auto;margin-left:-12px;padding:0 calc(50% + var(--cwp)*.68 + 4px) 0 2px;align-items:center}
+html.phone .center .prompt{font-size:12px;gap:4px;flex-wrap:wrap;white-space:normal;line-height:1.3}
+html.phone .center .prompt .msg{white-space:normal;text-wrap:wrap;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.phone .center .prompt .btn{padding:2px 8px;font-size:12px}
+html.phone .z-land{left:50%;right:auto;transform:translate(-50%,-50%)}
+html.phone .z-land .land-empty{width:calc(var(--cwp)*1.36);height:var(--cwp)}
+html.phone #darkZ{grid-area:cc;justify-self:end;align-self:center;z-index:6;margin:0 2px 0 0;width:calc(var(--cwp)*1.36 + 4px);height:calc(var(--cwp) + 4px)}
+html.phone #darkZ{padding:2px;border-width:2.5px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+html.phone #darkZ .z-dd{width:100%;height:100%;border-width:2px;border-radius:7px}
+html.phone #darkZ .z-dd .card{--cw:calc(var(--cwp)*.62);transform:rotate(90deg)}
+html.phone #darkZ .dd-lab{font-size:8px}
+html.phone #darkZ .cnt{font-size:11px;padding:1px 4px 0;border-width:2px;border-radius:5px;right:2px;bottom:2px}
+
+/* ---- hand: always shown, fanned, above the bar ---- */
+html.phone .hand{left:var(--phL);right:auto;width:var(--phW);bottom:var(--barH);height:var(--handH);box-sizing:border-box;padding:0 8px;align-items:center}
+html.phone .hand .card,html.phone .hand.tuck .card,html.phone .hand.tuck .card:hover,html.phone .hand.tuck .card.focus{margin:0;transform-origin:50% 100%;
+  transform:translateY(calc(var(--y,0px)*.45)) rotate(calc(var(--r,0deg)*.6));box-shadow:0 4px 10px rgba(0,0,0,.5)}
+html.phone .hand .card+.card{margin-left:var(--hov,-10px)}
+html.phone .hand .card:hover{transform:translateY(calc(var(--y,0px)*.45)) rotate(calc(var(--r,0deg)*.6));z-index:auto}
+@media (hover:hover){html.phone .hand .card:hover{transform:translateY(-7%) scale(1.05);z-index:10}}
+html.phone .hand .card.focus,html.phone .hand .card.sel,html.phone .hand .card.pick{transform:translateY(-9%) scale(1.06);z-index:10}
+
+/* ---- top bar: turn + phases, full screen at the far right ---- */
+html.phone .ph-top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:fixed;z-index:12;left:var(--phL);width:var(--phW);top:0;height:var(--topH);box-sizing:border-box;
+  padding:var(--st) 6px 0 8px;background:linear-gradient(#232327,#1a1a1d);border-bottom:2px solid var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.ph-tl{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+html.phone #who{font-size:12.5px;padding:1px 8px;border-radius:7px;border-width:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+html.phone #phases{display:flex!important;gap:3px;flex:none;margin-left:auto}
+html.phone .ph{font-size:10.5px;padding:0 5px;border-radius:5px}
+.ph-full{flex:none;width:30px;height:24px;display:grid;place-items:center;padding:0;border:2px solid var(--ink);border-radius:7px;background:var(--paper);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.ph-full svg{width:16px;height:16px;fill:currentColor}
+.ph-full:active{transform:translateY(2px);box-shadow:none}
+
+/* ---- bottom bar: just the two big buttons ---- */
+html.phone .ph-bar{display:flex;align-items:center;justify-content:center;position:fixed;z-index:12;left:var(--phL);width:var(--phW);bottom:0;height:var(--barH);box-sizing:border-box;
+  padding:6px 8px calc(6px + var(--sb));background:linear-gradient(#303035,#1b1b1e);border-top:3px solid var(--ink);box-shadow:0 -3px 0 rgba(255,255,255,.07),0 -10px 24px rgba(0,0,0,.45)}
+.ph-wait{display:none;color:#bdb8ad;font-family:var(--f-disp);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone .ph-bar.idle .ph-wait{display:block}
+html.phone .midbtns{position:static;flex-direction:row;gap:8px;width:100%}
+html.phone .midbtns .btn{flex:1;min-width:0;font-size:16px;padding:9px 8px;border-width:3px;border-radius:13px;gap:6px;white-space:nowrap}
+html.phone .midbtns .btn svg{width:18px;height:18px}
+html.phone .ph-bar.idle .midbtns{display:none}
+
+/* ---- things that pop up over the table ---- */
+html.phone .cee{transform:none;max-width:min(280px,calc(var(--phW) - 24px));padding:5px 10px;border-radius:12px}
+html.phone .cee.talk{animation:phTalk .35s ease}
+@keyframes phTalk{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+html.phone .cee .say{font-size:13.5px}
+/* COST box sits over the bot board, so our own board (with the card being paid for) stays in view */
+html.phone .payzone{left:50%!important;top:calc(var(--topH) + 46px)!important;bottom:auto!important;transform:translateX(-50%);width:min(340px,calc(var(--phW) - 24px))!important;min-width:0}
+html.phone .log{left:calc(var(--phL) + 8px);right:auto;width:calc(var(--phW) - 16px);top:calc(var(--topH) + 8px);bottom:calc(var(--barH) + 8px)}
+:where(html.phone) .card.big{--cw:150px}
+html.phone .dt-sheet{grid-template-columns:1fr;justify-items:stretch;padding:16px;gap:14px}
+html.phone .dt-art .card.big{--cw:min(calc(var(--phW)*.48),30vh)}
+
+/* ---- phone held sideways ---- */
+html.phone-land .ph-rotate{display:grid;position:fixed;inset:0;z-index:300;place-items:center;background:radial-gradient(circle at 50% 40%,#3b2a5c,#141019 75%);color:#fff;text-align:center;padding:16px}
+.ph-rot-box{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--f-disp)}
+.ph-rot-box svg{width:72px;height:72px;fill:var(--yellow);color:var(--yellow);animation:phTurn 1.8s ease-in-out infinite}
+.ph-rot-box b{font-size:22px;font-weight:400}
+.ph-rot-box small{font-size:14px;color:#d9c9ff}
+@keyframes phTurn{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0deg)}}
+
+/* ---- house fits its row; the Dark box is purple all the way, with a small top card ---- */
+html.phone .z-home .home-img{height:calc(var(--mgRow) - 8px);width:auto;max-width:100%;max-height:none;object-fit:contain}
+html.phone #darkZ .z-dd{background:radial-gradient(circle at 50% 50%,#9262d6 0%,#6b3cab 42%,#45217d 100%)}
+html.phone #darkZ .z-dd .card{--cw:calc(var(--cwp)*.48)}
+
+/* ---- GEM payment: one big window between the phase bar and the hand (the hand stays visible to tap) ---- */
+html.phone .payzone{left:var(--phL)!important;top:var(--topH)!important;bottom:calc(var(--barH) + var(--handH))!important;width:var(--phW)!important;max-height:none;min-width:0;
+  transform:none;border-radius:0 0 18px 18px;border-top:0;display:flex;flex-direction:column;box-sizing:border-box;padding:0 14px 14px;overflow-y:auto;z-index:20}
+html.phone .payzone::before{display:none}
+html.phone .pz-top{margin:0 -14px;padding:9px 14px;border-radius:0}
+html.phone .pz-head{font-size:18px}
+html.phone .pz-x{font-size:14px;padding:3px 12px}
+html.phone .pz-body{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-top:10px}
+html.phone .pz-card .card{--cw:clamp(96px,calc((100vh - var(--topH) - var(--barH) - var(--handH)) * .28),150px);box-shadow:0 0 0 4px var(--yellow),0 10px 20px rgba(0,0,0,.35)}
+html.phone .pz-mid{width:100%;max-width:360px;gap:10px;flex:none}
+html.phone .pz-gem svg{width:24px;height:26px}
+html.phone .pz-sum{font-size:21px}
+html.phone .pz-drop{min-height:90px}
+html.phone .pz-drop .card{--cw:54px}
+html.phone .pz-hint{font-size:13.5px}
+html.phone .pz-go{font-size:22px;padding:10px}
+
+/* ---- every other window uses the same space: the phase bar and the hand stay in view ---- */
+html.phone .modal,html.phone .detail,html.phone .reveal{top:var(--topH);bottom:calc(var(--barH) + var(--handH));left:var(--phL);right:auto;width:var(--phW);height:auto;padding:0;box-sizing:border-box}
+html.phone .modal{display:flex;align-items:stretch;justify-content:stretch}
+html.phone .modal .sheet{width:100%;height:100%;max-width:none;max-height:none;margin:0;box-sizing:border-box;border-radius:0 0 18px 18px;overflow-y:auto;padding:18px 12px 14px}
+html.phone .detail{display:flex;align-items:stretch}
+html.phone .dt-sheet{width:100%;height:100%;max-height:none;border-radius:0 0 18px 18px;box-sizing:border-box;overflow-y:auto}
+html.phone .rv-box{max-height:100%;overflow-y:auto;padding:6px 4px}
+/* while a window asks something, the hand and the buttons below can be seen but not tapped */
+html.phone body:has(#modal:not([hidden])) :is(.hand,.hand .card,.ph-bar),html.phone body:has(#reveal:not([hidden])) :is(.hand,.hand .card,.ph-bar){pointer-events:none}
+/* home and menu pages: a popup is a centred card over the whole screen (no hand or bars there) */
+html.phone body:has(#home:not([hidden])) .modal,html.phone body:has(#page:not([hidden])) .modal{top:0;bottom:0;align-items:center;padding:max(12px,env(safe-area-inset-top,0px)) 10px max(12px,env(safe-area-inset-bottom,0px))}
+html.phone body:has(#home:not([hidden])) .modal .sheet,html.phone body:has(#page:not([hidden])) .modal .sheet{height:auto;max-height:100%;border-radius:18px}
+/* ===== v132: phone windows: framed, and every button on screen without scrolling ===== */
+/* a window that asks something covers the hand too (the hand can't be used meanwhile) */
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#modal:not([hidden])) .modal,
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#reveal:not([hidden])) .reveal{bottom:var(--barH)}
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#modal:not([hidden])) .hand,
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#reveal:not([hidden])) .hand{visibility:hidden}
+html.phone .modal,html.phone .detail,html.phone .reveal{padding:6px}
+html.phone .modal .sheet,html.phone .dt-sheet{border-radius:18px}
+html.phone .rv-box{border-radius:18px}
+/* the coach box of the lesson stays small */
+html.phone .tut-box{width:calc(var(--phW,100vw) - 16px);padding:5px 9px;font-size:12.5px;line-height:1.3}
+html.phone .tut-box .db-btn{padding:3px 12px;font-size:13px}
+/* ===== v136: every window of the .modal kind (the emoji / voice window too) covers the hand and fits ===== */
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#chatPop:not([hidden])) #chatPop{bottom:var(--barH)}
+html.phone body:not(:has(#home:not([hidden]),#page:not([hidden]))):has(#chatPop:not([hidden])) .hand{visibility:hidden}
+html.phone .ch-row .btn{flex:none}

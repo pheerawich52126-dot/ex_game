@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>Battle of Talingchan เถื่อน</title>
+  <script src="./firebase-config.js"></script>
+  <script src="./peerjs.min.js"></script>
+  <script src="./paho-mqtt.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js'"></script>
+  <script src="/storage-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Itim&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+  <style>html,body{margin:0;padding:0}</style>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="hud-l"><div class="status" id="who"></div><div class="phases" id="phases"></div></div>
+  <div class="hud-r">
+    <span class="chip" id="aiChip">ซี: กำลังเชื่อมต่อ</span>
+    <button class="btn sm" id="btnMenu" type="button" aria-expanded="false" aria-controls="menu">เมนู</button>
+    <div class="menu" id="menu" hidden>
+      <label class="mi" id="tierRow">ความคิดของซี
+        <select class="btn sm" id="aiTier"><option value="quick">เร็ว</option><option value="default">ลึก</option></select></label>
+      <button class="btn sm" id="btnLog" type="button">บันทึกการเล่น</button>
+      <button class="btn sm" id="btnHelp" type="button">วิธีเล่น</button>
+      <button class="btn sm" id="btnFull" type="button">เต็มจอ</button>
+      <button class="btn sm danger" id="btnNew" type="button">เกมใหม่</button>
+    </div>
+  </div>
+  <div id="hellDefs"></div>
+  <div class="cee" id="ceeBox" hidden><div class="say" id="ceeSay"></div></div>
+
+  <main class="stage" id="table" hidden>
+    <div class="opp-hand" id="oppHand" aria-label="การ์ดบนมือคู่แข่ง"></div>
+    <div class="board">
+      <section class="lifep op" id="life1" aria-label="LIFE ของคู่แข่ง"></section>
+      <section class="mat op" id="mat1" aria-label="สนามของคู่แข่ง"></section>
+      <section class="ddp op" id="dd1" aria-label="มิติมืดของคู่แข่ง"></section>
+      <section class="center" aria-label="Land และคำสั่ง">
+        <div class="prompt" id="prompt" aria-live="polite"></div>
+        <div class="z-land" id="landZ"></div>
+        <div class="midbtns">
+          <button class="btn" id="btnBattle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.9 3H3v3.9l9.6 9.6-2 2 1.4 1.4 2-2 2.6 2.6c.4.4 1 .4 1.4 0l1.6-1.6c.4-.4.4-1 0-1.4l-2.6-2.6 2-2-1.4-1.4-2 2L6.9 3zM14 6.6L17.4 3H21v3.6l-3.6 3.4L14 6.6z"/></svg>เข้า Battle</button>
+          <button class="btn" id="btnEnd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h11l-2.5 4L19 12H8z"/></svg>จบเทิร์น</button>
+        </div>
+      </section>
+      <section class="lifep me" id="life0" aria-label="LIFE ของเรา"></section>
+      <section class="mat me" id="mat0" aria-label="สนามของเรา"></section>
+      <section class="ddp me" id="dd0" aria-label="มิติมืดของเรา"></section>
+    </div>
+    <canvas class="turnfire" id="turnFire" aria-hidden="true"></canvas>
+    <div class="hand" id="myHand" aria-label="การ์ดบนมือเรา"></div>
+  </main>
+  <button class="btn sm handtog" id="btnHand" type="button" aria-pressed="false">ซ่อนมือ</button>
+  <aside class="detail" id="detail" hidden></aside>
+  <aside class="log" id="log" hidden></aside>
+</div>
+<div class="lobby" id="lobby" hidden>
+  <div class="lb-inner">
+    <header class="lb-head"><button type="button" class="db-btn lb-back" data-home="home">← หน้าแรก</button><div class="lb-logo">BATTLE OF <span>TALINGCHAN</span></div></header>
+    <div class="lb-cols">
+      <section class="lb-col" aria-labelledby="lbMineH"><div class="lb-colhead"><h2 id="lbMineH">เด็คของเรา</h2><button class="btn sm" id="lbNewDeck" type="button">+ จัดเด็คใหม่</button></div><div class="lb-decks" id="lbMine"></div></section>
+      <section class="lb-col" aria-labelledby="lbCeeH"><div class="lb-colhead"><h2 id="lbCeeH">เด็คของคู่แข่ง</h2></div><div class="lb-decks" id="lbCee"></div></section>
+    </div>
+    <div class="lb-go"><button class="btn" id="lbResume" type="button" hidden>เล่นต่อเกมที่ค้าง</button><button class="btn lb-start" id="lbStart" type="button">เริ่มเกม</button></div>
+  </div>
+</div>
+<div class="builder" id="builder" hidden></div>
+<div class="countdown" id="countdown" hidden aria-live="polite"></div>
+<div class="actchip" id="actChip" hidden></div>
+<div class="gameover" id="gameover" hidden></div>
+<div id="banner" aria-live="polite"></div>
+<div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-label="การ์ดที่ถูกเล่น"></div>
+<div class="modal" id="modal" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="/game-bundle.js"></script>
+</body>
+</html>
